@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>甜心兔兔 · 每日食物聰明分配助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Google Fonts for Cute Soft Aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bunny: {
+                            pink: '#FF94B9',
+                            softPink: '#FFF0F5',
+                            cream: '#FFFDF9',
+                            yellow: '#FFE699',
+                            mint: '#D8F3DC',
+                            lavender: '#EAE4E9',
+                            brown: '#5C3D2E',
+                            rose: '#FF6B8B',
+                            border: '#FFB6C1',
+                            cardBg: '#FFFFFF'
+                        }
+                    },
+                    fontFamily: {
+                        cute: ['Zen Maru Gothic', 'Fredoka', 'sans-serif'],
+                        pop: ['Mochiy Pop One', 'Zen Maru Gothic', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'bunny': '4px 4px 0px #FFB6C1',
+                        'bunny-sm': '2px 2px 0px #FFB6C1',
+                        'bunny-lg': '6px 6px 0px #FF8FAB',
+                        'soft-glow': '0px 8px 24px rgba(255, 148, 185, 0.25)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            font-size: 115%;        }
+
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: #FFF0F5;
+            background-image: 
+                radial-gradient(#FFC0CB 1.5px, transparent 1.5px),
+                radial-gradient(#FFC0CB 1.5px, #FFF0F5 1.5px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+            color: #5C3D2E;
+        }
+
+        /* Custom Soft Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF0F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFB6C1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF94B9;
+        }
+
+        @keyframes floppy-ear {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(4deg); }
+        }
+
+        @keyframes float-bunny {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-floppy {
+            animation: floppy-ear 2.5s ease-in-out infinite;
+            transform-origin: top center;
+        }
+
+        .animate-float {
+            animation: float-bunny 3s ease-in-out infinite;
+        }
+
+        .border-dashed-bunny {
+            border: 2px dashed #FFB6C1;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16">
+
+    <div id="app" class="max-w-4xl mx-auto px-4 py-6">
+
+        <!-- HEADER: Sweet Lop-Eared Bunny Companion Banner -->
+        <header class="bg-white border-4 border-bunny-border rounded-[35px] p-6 shadow-bunny relative mb-8 overflow-hidden">
+            
+            <!-- Cute decorative heart shapes in background -->
+            <div class="absolute -right-4 -bottom-4 text-pink-100 text-8xl opacity-40 select-none">🐰</div>
+            <div class="absolute left-1/2 -top-6 text-pink-100 text-6xl opacity-30 select-none">🍓</div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+                
+                <!-- Rabbit Mascot + Dialogue Box -->
+                <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left w-full sm:w-auto">
+                    
+                    <!-- Cute SVG Lop-Eared Rabbit Illustration -->
+                    <div class="relative group cursor-pointer" @click="triggerRabbitInteraction">
+                        <div class="w-24 h-24 sm:w-28 sm:h-28 bg-bunny-softPink rounded-3xl border-3 border-bunny-border flex items-center justify-center p-2 shadow-bunny-sm animate-float">
+                            <!-- Lop-Eared Bunny SVG -->
+                            <svg class="w-full h-full" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Left Drooping Ear (Lop Ear) -->
+                                <path class="animate-floppy" d="M 35 45 C 10 45, 5 80, 25 95 C 35 102, 42 85, 40 60 Z" fill="#FFFFFF" stroke="#5C3D2E" stroke-width="3.5" stroke-linejoin="round" />
+                                <path class="animate-floppy" d="M 32 50 C 15 52, 12 78, 26 88 C 32 92, 37 80, 36 62 Z" fill="#FFD1DC" />
+
+                                <!-- Right Drooping Ear (Lop Ear) -->
+                                <path class="animate-floppy" d="M 85 45 C 110 45, 115 80, 95 95 C 85 102, 78 85, 80 60 Z" fill="#FFFFFF" stroke="#5C3D2E" stroke-width="3.5" stroke-linejoin="round" />
+                                <path class="animate-floppy" d="M 88 50 C 105 52, 108 78, 94 88 C 88 92, 83 80, 84 62 Z" fill="#FFD1DC" />
+
+                                <!-- Bunny Head Body -->
+                                <circle cx="60" cy="62" r="32" fill="#FFFFFF" stroke="#5C3D2E" stroke-width="3.5" />
+                                
+                                <!-- Blushing Cheeks -->
+                                <ellipse cx="42" cy="68" rx="6" ry="4" fill="#FF94B9" opacity="0.6" />
+                                <ellipse cx="78" cy="68" rx="6" ry="4" fill="#FF94B9" opacity="0.6" />
+
+                                <!-- Cute Eyes -->
+                                <circle cx="46" cy="60" r="3.5" fill="#5C3D2E" />
+                                <circle cx="74" cy="60" r="3.5" fill="#5C3D2E" />
+                                <circle cx="47.5" cy="58.5" r="1.2" fill="#FFFFFF" />
+                                <circle cx="75.5" cy="58.5" r="1.2" fill="#FFFFFF" />
+
+                                <!-- Y-shaped Nose & Mouth -->
+                                <path d="M 58 65 L 62 65 L 60 67 Z" fill="#FF6B8B" />
+                                <path d="M 60 67 C 58 70, 55 70, 53 69 M 60 67 C 62 70, 65 70, 67 69" stroke="#5C3D2E" stroke-width="2.5" stroke-linecap="round" />
+
+                                <!-- Little Paws holding a strawberry -->
+                                <ellipse cx="50" cy="84" rx="5" ry="4" fill="#FFFFFF" stroke="#5C3D2E" stroke-width="2.5" />
+                                <ellipse cx="70" cy="84" rx="5" ry="4" fill="#FFFFFF" stroke="#5C3D2E" stroke-width="2.5" />
+                                <text x="53" y="93" font-size="16">🍓</text>
+                            </svg>
+                        </div>
+                        <span class="absolute -bottom-2 -right-1 bg-bunny-rose text-white text-xs font-black px-2.5 py-0.5 rounded-full border border-white shadow-sm">
+                            戳戳兔兔
+                        </span>
+                    </div>
+
+                    <!-- Lop-Eared Bunny Dialogue Bubble -->
+                    <div class="space-y-1.5 max-w-sm">
+                        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 bg-bunny-softPink text-bunny-rose font-black text-sm rounded-full border border-bunny-border">
+                            <span>🎀</span>
+                            <span>垂耳兔助教 · 奶油寶寶</span>
+                        </div>
+                        
+                        <!-- Speech Bubble (STREAMING_CHUNK: 加大兔兔對話文字) -->
+                        <div class="bg-bunny-softPink border-2 border-bunny-border p-4 rounded-2xl rounded-tl-none relative shadow-bunny-sm text-sm sm:text-base font-bold text-bunny-brown leading-relaxed">
+                            {{ rabbitDialogue }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date & Quick Counter -->
+                <div class="bg-bunny-softPink px-5 py-3 rounded-2xl border-2 border-bunny-border shadow-bunny-sm text-center min-w-[150px] w-full sm:w-auto">
+                    <div class="text-xs text-bunny-rose font-black tracking-wider uppercase">✨ TODAY ✨</div>
+                    <div class="text-2xl font-black text-bunny-brown font-pop">{{ currentDate }}</div>
+                    <div class="text-xs sm:text-sm font-bold text-emerald-600 mt-1 bg-white px-2.5 py-1 rounded-full border border-emerald-200">
+                        已選 {{ checkedCount }} 項食物 🥕
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- PRESET & TOOLBAR SECTION -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-black text-bunny-brown bg-bunny-yellow px-3.5 py-2 rounded-full border border-bunny-border flex items-center gap-1">
+                    <span>🍓</span> 快速快捷餐單：
+                </span>
+                <button @click="applyPreset('classic')" class="px-3.5 py-2 bg-white hover:bg-bunny-softPink text-xs sm:text-sm font-black rounded-2xl border-2 border-bunny-border shadow-bunny-sm transition active:translate-y-0.5 flex items-center gap-1">
+                    🍠 經典地瓜蛋豆漿
+                </button>
+                <button @click="applyPreset('corn')" class="px-3.5 py-2 bg-white hover:bg-bunny-softPink text-xs sm:text-sm font-black rounded-2xl border-2 border-bunny-border shadow-bunny-sm transition active:translate-y-0.5 flex items-center gap-1">
+                    🌽 玉米雙蛋雙豆乾
+                </button>
+                <button @click="applyPreset('oatmeal')" class="px-3.5 py-2 bg-white hover:bg-bunny-softPink text-xs sm:text-sm font-black rounded-2xl border-2 border-bunny-border shadow-bunny-sm transition active:translate-y-0.5 flex items-center gap-1">
+                    🥣 燕麥蘋果好活力
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button @click="showHistoryModal = true" class="px-4 py-2.5 bg-bunny-yellow hover:bg-amber-300 text-bunny-brown text-sm sm:text-base font-black rounded-2xl border-2 border-bunny-brown shadow-bunny transition flex items-center gap-1.5 active:translate-y-0.5">
+                    <span>📅</span> 每日紀錄與分析
+                </button>
+                <button @click="showAddModal = true" class="px-4 py-2.5 bg-bunny-pink hover:bg-bunny-rose text-white text-sm sm:text-base font-black rounded-2xl border-2 border-bunny-brown shadow-bunny transition flex items-center gap-1.5 active:translate-y-0.5">
+                    <span>➕</span> 手動新增食物
+                </button>
+            </div>
+        </div>
+
+        <!-- MAIN CHECKLIST GRID SECTION -->
+        <main class="space-y-6">
+
+            <div v-for="cat in categories" :key="cat.id" class="bg-white border-3 border-bunny-border rounded-[30px] p-4 sm:p-5 shadow-bunny">
+                <div class="flex items-center justify-between mb-3 border-b-2 border-bunny-softPink pb-2">
+                    <h2 class="text-lg sm:text-xl font-black text-bunny-brown flex items-center gap-2">
+                        <span class="text-2xl">{{ cat.icon }}</span>
+                        <span>{{ cat.title }}</span>
+                        <span class="text-sm text-pink-500 font-bold">({{ getCategoryCheckedCount(cat.id) }}/{{ getCategoryItems(cat.id).length }})</span>
+                    </h2>
+                    <button @click="toggleSelectCategory(cat.id)" class="text-sm font-black text-bunny-rose underline hover:text-pink-600 p-1">
+                        {{ isCategoryAllSelected(cat.id) ? '全不選' : '全選' }}
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div 
+                        v-for="item in getCategoryItems(cat.id)" 
+                        :key="item.id"
+                        :class="[
+                            'p-3.5 rounded-2xl border-2 transition-all duration-200 flex flex-col justify-between relative cursor-pointer select-none active:scale-[0.99]',
+                            item.checked 
+                                ? 'bg-bunny-softPink border-bunny-rose shadow-bunny-sm -translate-y-0.5' 
+                                : 'bg-white border-bunny-softPink opacity-80 hover:opacity-100 hover:border-bunny-border'
+                        ]"
+                        @click="toggleItem(item)"
+                    >
+                        <!-- Top Row: Checkbox, Icon, Name, Delete (STREAMING_CHUNK: 加大食物卡片文字) -->
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <div :class="[
+                                    'w-7 h-7 min-w-[28px] rounded-xl border-2 flex items-center justify-center font-black text-sm transition-all',
+                                    item.checked ? 'bg-bunny-rose border-bunny-brown text-white shadow-sm' : 'bg-white border-bunny-border'
+                                ]">
+                                    <span v-if="item.checked">✓</span>
+                                </div>
+                                <div>
+                                    <div class="font-black text-bunny-brown text-base sm:text-lg leading-tight flex items-center gap-1">
+                                        <span class="text-xl">{{ item.icon }}</span>
+                                        <span class="break-all">{{ item.name }}</span>
+                                    </div>
+                                    <div class="text-xs sm:text-sm font-bold text-pink-500 mt-0.5">
+                                        約 {{ item.calories }} kcal / {{ item.unit }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Delete button for ALL items -->
+                            <button @click.stop="deleteFoodItem(item)" class="text-sm text-rose-400 hover:text-rose-600 p-1.5 font-bold transition hover:scale-110" title="刪除食物">
+                                🗑️
+                            </button>
+                        </div>
+
+                        <!-- Bottom Row: Quantity Counter -->
+                        <div class="flex items-center justify-between border-t border-pink-100 pt-2 mt-1" @click.stop>
+                            <span class="text-xs sm:text-sm font-bold text-bunny-brown/80">數量配額：</span>
+                            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-bunny-border">
+                                <button 
+                                    @click="changeQuantity(item, -1)" 
+                                    class="w-7 h-7 rounded-lg bg-bunny-softPink hover:bg-bunny-pink font-black text-bunny-brown text-sm flex items-center justify-center border border-bunny-border transition active:scale-95"
+                                >-</button>
+                                <span class="font-black text-base text-bunny-brown w-6 text-center font-pop">{{ item.quantity }}</span>
+                                <button 
+                                    @click="changeQuantity(item, 1)" 
+                                    class="w-7 h-7 rounded-lg bg-bunny-softPink hover:bg-bunny-pink font-black text-bunny-brown text-sm flex items-center justify-center border border-bunny-border transition active:scale-95"
+                                >+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALLOCATE ACTION BUTTON -->
+            <div class="text-center py-4">
+                <button 
+                    @click="generateAllocationPlan" 
+                    class="w-full sm:w-auto px-8 py-4 bg-bunny-rose hover:bg-pink-600 text-white font-black text-lg sm:text-2xl rounded-full border-4 border-bunny-brown shadow-bunny hover:shadow-bunny-lg transition-all transform hover:-translate-y-1 active:translate-y-0 flex items-center justify-center gap-2 sm:gap-3 mx-auto"
+                >
+                    <span>🐰</span>
+                    <span>讓垂耳兔兔聰明分配（估算每餐熱量）</span>
+                    <span>✨</span>
+                </button>
+                <p class="text-xs sm:text-sm font-bold text-bunny-brown/80 mt-2.5">
+                    垂耳兔兔將自動幫你兼顧：血糖平穩、高蛋白質與補充足夠能量！
+                </p>
+            </div>
+
+            <!-- RESULT DISPLAY BOARD (Cute Bunny Plan Report Style) -->
+            <div v-if="allocatedPlan" id="plan-result" class="bg-white rounded-[35px] p-5 sm:p-6 border-4 border-bunny-border shadow-bunny space-y-6 relative overflow-hidden">
+
+                <!-- Header Badge & Daily Calorie Total (STREAMING_CHUNK: 加大結果面板字體) -->
+                <div class="flex flex-col sm:flex-row items-center justify-between border-b-2 border-bunny-softPink pb-4 gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-bunny-softPink border-2 border-bunny-border flex items-center justify-center text-3xl min-w-[48px]">
+                            📋
+                        </div>
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-black text-bunny-brown font-pop flex items-center gap-2">
+                                <span>垂耳兔助教 · 餐點分配與熱量估算</span>
+                            </h3>
+                            <p class="text-xs sm:text-sm font-bold text-pink-500">
+                                今日挑選食物的生理黃金分配方案與熱量控管
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Daily Calorie Summary Badge -->
+                    <div class="bg-bunny-softPink border-2 border-bunny-border p-3.5 rounded-2xl text-center w-full sm:w-auto flex flex-col items-center sm:items-end">
+                        <div class="text-xs sm:text-sm text-bunny-brown/90 font-bold flex items-center gap-1">
+                            <span>前兩餐+點心：</span>
+                            <span class="text-bunny-rose font-black">{{ allocatedPlan.selectedTotalCalories }} kcal</span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-emerald-800 font-bold flex items-center gap-1 mt-0.5">
+                            <span>預估晚餐額度：</span>
+                            <span class="font-black">{{ allocatedPlan.dinnerCalories }} kcal</span>
+                        </div>
+                        <div class="text-base sm:text-lg font-black text-bunny-brown font-pop mt-1 pt-1 border-t border-bunny-border/50 w-full text-center sm:text-right">
+                            全天預估總熱量：<span class="text-bunny-rose text-xl">{{ allocatedPlan.dailyTotalCalories }}</span> / {{ dailyTargetCalories }} kcal
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Daily Calorie Progress Bar -->
+                <div class="bg-bunny-softPink/50 p-3.5 rounded-2xl border border-bunny-border space-y-1.5">
+                    <div class="flex justify-between text-xs sm:text-sm font-bold text-bunny-brown">
+                        <span>🔥 每日熱量達標進度條</span>
+                        <span>{{ Math.round((allocatedPlan.dailyTotalCalories / dailyTargetCalories) * 100) }}%</span>
+                    </div>
+                    <div class="w-full h-4 bg-white rounded-full border border-bunny-border overflow-hidden">
+                        <div 
+                            class="h-full bg-gradient-to-r from-bunny-pink to-bunny-rose rounded-full transition-all duration-500" 
+                            :style="{ width: Math.min((allocatedPlan.dailyTotalCalories / dailyTargetCalories) * 100, 100) + '%' }"
+                        ></div>
+                    </div>
+                </div>
+
+                <!-- MEAL CARDS GRID (Breakfast, Lunch, Afternoon Tea, Dinner Estimate) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                    <!-- 1. BREAKFAST CARD -->
+                    <div class="bg-bunny-softPink/60 text-bunny-brown rounded-3xl p-4 border-2 border-bunny-border shadow-bunny-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b-2 border-amber-200 pb-2 mb-3">
+                                <div class="flex items-center gap-1.5 font-black text-lg text-amber-900">
+                                    <span>🌅</span>
+                                    <span>早餐</span>
+                                </div>
+                                <span class="px-2.5 py-0.5 bg-amber-100 text-amber-900 text-xs font-black rounded-full">
+                                    ~{{ allocatedPlan.mealCalories.breakfast }} kcal
+                                </span>
+                            </div>
+
+                            <div v-if="allocatedPlan.breakfast.length === 0" class="text-sm text-pink-400 py-6 text-center font-bold">
+                                未分配項目
+                            </div>
+
+                            <ul v-else class="space-y-2 mb-4">
+                                <li v-for="food in allocatedPlan.breakfast" :key="food.id" class="bg-white p-2.5 rounded-xl border border-bunny-border text-xs sm:text-sm font-bold flex justify-between items-center shadow-sm">
+                                    <span class="flex items-center gap-1 font-bold">
+                                        <span>{{ food.icon }}</span>
+                                        <span>{{ food.name }}</span>
+                                    </span>
+                                    <span class="text-bunny-rose font-black text-xs sm:text-sm">x{{ food.count }}</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-2xl border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed font-bold">
+                            <strong>🐰 兔兔：</strong>{{ allocatedPlan.tips.breakfast }}
+                        </div>
+                    </div>
+
+                    <!-- 2. LUNCH CARD -->
+                    <div class="bg-bunny-softPink/60 text-bunny-brown rounded-3xl p-4 border-2 border-bunny-border shadow-bunny-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b-2 border-emerald-200 pb-2 mb-3">
+                                <div class="flex items-center gap-1.5 font-black text-lg text-emerald-900">
+                                    <span>☀️</span>
+                                    <span>午餐</span>
+                                </div>
+                                <span class="px-2.5 py-0.5 bg-emerald-100 text-emerald-900 text-xs font-black rounded-full">
+                                    ~{{ allocatedPlan.mealCalories.lunch }} kcal
+                                </span>
+                            </div>
+
+                            <div v-if="allocatedPlan.lunch.length === 0" class="text-sm text-pink-400 py-6 text-center font-bold">
+                                未分配項目
+                            </div>
+
+                            <ul v-else class="space-y-2 mb-4">
+                                <li v-for="food in allocatedPlan.lunch" :key="food.id" class="bg-white p-2.5 rounded-xl border border-bunny-border text-xs sm:text-sm font-bold flex justify-between items-center shadow-sm">
+                                    <span class="flex items-center gap-1 font-bold">
+                                        <span>{{ food.icon }}</span>
+                                        <span>{{ food.name }}</span>
+                                    </span>
+                                    <span class="text-bunny-rose font-black text-xs sm:text-sm">x{{ food.count }}</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-2xl border border-emerald-200 text-xs sm:text-sm text-emerald-950 leading-relaxed font-bold">
+                            <strong>🐰 兔兔：</strong>{{ allocatedPlan.tips.lunch }}
+                        </div>
+                    </div>
+
+                    <!-- 3. AFTERNOON TEA CARD -->
+                    <div class="bg-bunny-softPink/60 text-bunny-brown rounded-3xl p-4 border-2 border-bunny-border shadow-bunny-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b-2 border-purple-200 pb-2 mb-3">
+                                <div class="flex items-center gap-1.5 font-black text-lg text-purple-900">
+                                    <span>🍎</span>
+                                    <span>下午茶</span>
+                                </div>
+                                <span class="px-2.5 py-0.5 bg-purple-100 text-purple-900 text-xs font-black rounded-full">
+                                    ~{{ allocatedPlan.mealCalories.afternoon }} kcal
+                                </span>
+                            </div>
+
+                            <div v-if="allocatedPlan.afternoon.length === 0" class="text-sm text-pink-400 py-6 text-center font-bold">
+                                未分配項目
+                            </div>
+
+                            <ul v-else class="space-y-2 mb-4">
+                                <li v-for="food in allocatedPlan.afternoon" :key="food.id" class="bg-white p-2.5 rounded-xl border border-bunny-border text-xs sm:text-sm font-bold flex justify-between items-center shadow-sm">
+                                    <span class="flex items-center gap-1 font-bold">
+                                        <span>{{ food.icon }}</span>
+                                        <span>{{ food.name }}</span>
+                                    </span>
+                                    <span class="text-bunny-rose font-black text-xs sm:text-sm">x{{ food.count }}</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-2xl border border-purple-200 text-xs sm:text-sm text-purple-950 leading-relaxed font-bold">
+                            <strong>🐰 兔兔：</strong>{{ allocatedPlan.tips.afternoon }}
+                        </div>
+                    </div>
+
+                    <!-- 4. DINNER ESTIMATE CARD -->
+                    <div class="bg-bunny-softPink/60 text-bunny-brown rounded-3xl p-4 border-2 border-bunny-border shadow-bunny-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between border-b-2 border-rose-200 pb-2 mb-3">
+                                <div class="flex items-center gap-1.5 font-black text-lg text-rose-900">
+                                    <span>🌙</span>
+                                    <span>預留晚餐</span>
+                                </div>
+                                <span class="px-2.5 py-0.5 bg-rose-100 text-rose-900 text-xs font-black rounded-full">
+                                    ~{{ allocatedPlan.dinnerCalories }} kcal
+                                </span>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-2xl border border-rose-200 text-xs sm:text-sm font-bold text-rose-900 space-y-2 mb-4 shadow-sm">
+                                <div class="flex justify-between items-center">
+                                    <span>自訂晚餐熱量：</span>
+                                    <input 
+                                        type="number" 
+                                        v-model.number="allocatedPlan.dinnerCalories" 
+                                        class="w-20 px-2 py-1 border border-bunny-border rounded-lg text-center font-black text-bunny-rose text-sm sm:text-base"
+                                        min="0"
+                                    >
+                                </div>
+                                <p class="text-xs text-bunny-brown/80 leading-tight">
+                                    可調整晚餐預估值（建議：溫熱蔬菜、高蛋白與原型少油餐點）。
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-2xl border border-rose-200 text-xs sm:text-sm text-rose-950 leading-relaxed font-bold">
+                            <strong>🐰 晚餐建議：</strong>正常吃或清爽煮，蔬菜 + 蛋白質，避開高油高鹽精緻湯品！
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SAVE DAILY LOG BUTTON -->
+                <div class="flex flex-col sm:flex-row items-center justify-between bg-bunny-softPink/80 p-4.5 rounded-3xl border-2 border-bunny-border gap-3">
+                    <div class="text-sm sm:text-base text-bunny-brown font-bold flex items-center gap-2">
+                        <span class="text-3xl">💾</span>
+                        <span>覺得這個分配很棒？將今日餐點與熱量存入飲食紀錄庫吧！</span>
+                    </div>
+                    <button 
+                        @click="saveCurrentPlanToHistory" 
+                        class="w-full sm:w-auto px-6 py-3 bg-bunny-rose hover:bg-pink-600 text-white font-black text-sm sm:text-base rounded-2xl border-2 border-bunny-brown shadow-bunny transition active:translate-y-0.5 whitespace-nowrap"
+                    >
+                        儲存今日飲食紀錄 📌
+                    </button>
+                </div>
+
+                <!-- OVERALL ADVISOR EVALUATION -->
+                <div class="bg-bunny-softPink/80 p-4.5 rounded-3xl border-2 border-bunny-border flex flex-col sm:flex-row items-center gap-4">
+                    <div class="text-5xl animate-bounce">🥕</div>
+                    <div class="space-y-1 text-sm sm:text-base text-bunny-brown">
+                        <div class="font-black text-bunny-rose text-lg sm:text-xl flex items-center gap-1.5">
+                            <span>🎖️ 垂耳兔總評與營養控管</span>
+                        </div>
+                        <p class="leading-relaxed font-bold">
+                            {{ allocatedPlan.overallComment }}
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- MODAL: DAILY HISTORY & DIET ANALYTICS (STREAMING_CHUNK: 加大彈窗與表單字體) -->
+        <div v-if="showHistoryModal" class="fixed inset-0 bg-bunny-brown/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+            <div class="bg-white border-4 border-bunny-border rounded-[35px] p-5 sm:p-6 shadow-bunny-lg max-w-2xl w-full relative max-h-[90vh] overflow-y-auto">
+                
+                <div class="flex items-center justify-between border-b-2 border-bunny-softPink pb-3 mb-4">
+                    <h3 class="text-xl sm:text-2xl font-black text-bunny-brown flex items-center gap-2 font-pop">
+                        <span>📅</span>
+                        <span>飲食紀錄與歷史趨勢分析</span>
+                    </h3>
+                    <button @click="showHistoryModal = false" class="text-bunny-brown font-black hover:text-bunny-rose text-2xl w-9 h-9 rounded-full hover:bg-bunny-softPink flex items-center justify-center">
+                        ✕
+                    </button>
+                </div>
+
+                <!-- ANALYTICS SUMMARY CARDS -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
+                    <div class="bg-bunny-softPink border-2 border-bunny-border p-3.5 rounded-2xl text-center">
+                        <div class="text-xs sm:text-sm font-bold text-bunny-brown/80">總紀錄天數</div>
+                        <div class="text-2xl font-black text-bunny-rose font-pop">{{ historyLogs.length }} 天</div>
+                    </div>
+                    <div class="bg-bunny-softPink border-2 border-bunny-border p-3.5 rounded-2xl text-center">
+                        <div class="text-xs sm:text-sm font-bold text-bunny-brown/80">平均每日熱量</div>
+                        <div class="text-2xl font-black text-bunny-brown font-pop">{{ averageDailyCalories }} kcal</div>
+                    </div>
+                    <div class="bg-bunny-softPink border-2 border-bunny-border p-3.5 rounded-2xl text-center col-span-2 sm:col-span-1">
+                        <div class="text-xs sm:text-sm font-bold text-bunny-brown/80">最常選擇的食物</div>
+                        <div class="text-base font-black text-emerald-700 truncate mt-1">{{ mostFrequentFood }}</div>
+                    </div>
+                </div>
+
+                <!-- RABBIT ANALYSIS ADVICE REPORT -->
+                <div class="bg-bunny-yellow/40 border-2 border-bunny-border p-4 rounded-2xl mb-6 text-xs sm:text-sm text-bunny-brown font-bold space-y-1">
+                    <div class="font-black text-amber-900 text-base flex items-center gap-1">
+                        <span>📊 垂耳兔營養趨勢分析：</span>
+                    </div>
+                    <p class="leading-relaxed">
+                        {{ historyAnalysisReport }}
+                    </p>
+                </div>
+
+                <!-- HISTORY LOG LIST -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-black text-bunny-brown text-base sm:text-lg">📋 歷史存檔紀錄 (按日期)</h4>
+                        <button v-if="historyLogs.length > 0" @click="clearAllHistory" class="text-xs sm:text-sm text-rose-500 hover:text-rose-700 font-bold underline">
+                            清空歷史紀錄
+                        </button>
+                    </div>
+
+                    <div v-if="historyLogs.length === 0" class="text-center py-8 bg-bunny-softPink/40 rounded-2xl border border-bunny-border text-xs sm:text-sm text-bunny-brown/70 font-bold">
+                        目前還沒有儲存過飲食紀錄喔！在主頁完成分配後點擊「儲存今日飲食紀錄」即可開始累積 🥕
+                    </div>
+
+                    <div v-for="(log, idx) in historyLogs" :key="idx" class="bg-white border-2 border-bunny-border p-4 rounded-2xl shadow-bunny-sm text-xs sm:text-sm font-bold space-y-2">
+                        <div class="flex items-center justify-between border-b border-pink-100 pb-2">
+                            <span class="font-black text-bunny-rose text-base font-pop">📅 {{ log.date }}</span>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-bunny-softPink px-3 py-1 rounded-full text-bunny-brown font-black text-xs sm:text-sm">
+                                    全天: {{ log.dailyTotalCalories }} kcal
+                                </span>
+                                <button @click="deleteHistoryItem(idx)" class="text-rose-400 hover:text-rose-600 p-1 text-sm">🗑️</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+                            <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                                <span class="font-black text-amber-900">🌅 早餐 (~{{ log.mealCalories.breakfast }} kcal):</span>
+                                <div class="text-bunny-brown truncate mt-0.5">{{ log.breakfastNames || '無' }}</div>
+                            </div>
+                            <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                                <span class="font-black text-emerald-900">☀️ 午餐 (~{{ log.mealCalories.lunch }} kcal):</span>
+                                <div class="text-bunny-brown truncate mt-0.5">{{ log.lunchNames || '無' }}</div>
+                            </div>
+                            <div class="bg-purple-50 p-2.5 rounded-xl border border-purple-200">
+                                <span class="font-black text-purple-900">🍎 下午茶 (~{{ log.mealCalories.afternoon }} kcal):</span>
+                                <div class="text-bunny-brown truncate mt-0.5">{{ log.afternoonNames || '無' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- MODAL: ADD NEW CUSTOM FOOD -->
+        <div v-if="showAddModal" class="fixed inset-0 bg-bunny-brown/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white border-4 border-bunny-border rounded-[35px] p-6 shadow-bunny-lg max-w-md w-full relative">
+                
+                <div class="flex items-center justify-between border-b-2 border-bunny-softPink pb-3 mb-4">
+                    <h3 class="text-xl font-black text-bunny-brown flex items-center gap-2">
+                        <span>📝</span>
+                        <span>手動新增食物項目</span>
+                    </h3>
+                    <button @click="showAddModal = false" class="text-bunny-brown font-black hover:text-bunny-rose text-2xl w-8 h-8 rounded-full hover:bg-bunny-softPink flex items-center justify-center">
+                        ✕
+                    </button>
+                </div>
+
+                <form @submit.prevent="addNewFood" class="space-y-4 text-xs sm:text-sm font-bold text-bunny-brown">
+                    <div>
+                        <label class="block mb-1 text-sm">食物名稱</label>
+                        <input 
+                            v-model="newItem.name" 
+                            type="text" 
+                            placeholder="例如：草莓大福、無糖綠茶..." 
+                            required
+                            class="w-full px-3.5 py-2.5 border-2 border-bunny-border rounded-2xl focus:outline-none focus:ring-2 focus:ring-bunny-pink bg-bunny-softPink/30 text-sm sm:text-base"
+                        >
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block mb-1 text-sm">分類類別</label>
+                            <select 
+                                v-model="newItem.categoryId" 
+                                class="w-full px-3.5 py-2.5 border-2 border-bunny-border rounded-2xl focus:outline-none focus:ring-2 focus:ring-bunny-pink bg-bunny-softPink/30 text-sm sm:text-base"
+                            >
+                                <option v-for="c in categories" :key="c.id" :value="c.id">
+                                    {{ c.icon }} {{ c.title }}
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-sm">圖示 Emoji</label>
+                            <input 
+                                v-model="newItem.icon" 
+                                type="text" 
+                                placeholder="例如：🍓" 
+                                required
+                                class="w-full px-3.5 py-2.5 border-2 border-bunny-border rounded-2xl focus:outline-none focus:ring-2 focus:ring-bunny-pink bg-bunny-softPink/30 text-center text-lg"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block mb-1 text-sm">預估熱量 (kcal)</label>
+                            <input 
+                                v-model.number="newItem.calories" 
+                                type="number" 
+                                placeholder="例如：180" 
+                                required
+                                class="w-full px-3.5 py-2.5 border-2 border-bunny-border rounded-2xl focus:outline-none focus:ring-2 focus:ring-bunny-pink bg-bunny-softPink/30 text-sm sm:text-base"
+                            >
+                        </div>
+                        <div>
+                            <label class="block mb-1 text-sm">單位描述</label>
+                            <input 
+                                v-model="newItem.unit" 
+                                type="text" 
+                                placeholder="例如：1個、1杯..." 
+                                required
+                                class="w-full px-3.5 py-2.5 border-2 border-bunny-border rounded-2xl focus:outline-none focus:ring-2 focus:ring-bunny-pink bg-bunny-softPink/30 text-sm sm:text-base"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex gap-2">
+                        <button 
+                            type="button" 
+                            @click="showAddModal = false" 
+                            class="w-1/2 py-3 bg-gray-100 text-bunny-brown font-black rounded-2xl border-2 border-bunny-border shadow-bunny-sm hover:bg-gray-200 text-sm sm:text-base"
+                        >
+                            取消
+                        </button>
+                        <button 
+                            type="submit" 
+                            class="w-1/2 py-3 bg-bunny-rose text-white font-black rounded-2xl border-2 border-bunny-brown shadow-bunny-sm hover:bg-pink-600 text-sm sm:text-base"
+                        >
+                            加入菜單 🍓
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                // Today's formatted date
+                const currentDate = new Date().toLocaleDateString('zh-TW', {
+                    month: 'short',
+                    day: 'numeric',
+                    weekday: 'short'
+                });
+
+                const dailyTargetCalories = ref(1600); // Default target daily calories
+
+                // Categories
+                const categories = [
+                    { id: 'carb', title: '原型優質碳水', icon: '🍠' },
+                    { id: 'protein', title: '優質蛋白質寶貝', icon: '🥚' },
+                    { id: 'drink', title: '提神活力飲品', icon: '☕' },
+                    { id: 'fruit', title: '水果與放鬆點心', icon: '🍎' },
+                    { id: 'meal', title: '外食與複合餐點', icon: '🥪' }
+                ];
+
+                // Pre-populated initial database of ALL foods user mentioned
+                const initialFoods = [
+                    // Carbs
+                    { id: 'sweet_potato', categoryId: 'carb', name: '地瓜', calories: 140, unit: '1個', icon: '🍠', checked: true, quantity: 1, type: 'carb_slow' },
+                    { id: 'corn', categoryId: 'carb', name: '蒸玉米', calories: 110, unit: '1根', icon: '🌽', checked: false, quantity: 1, type: 'carb_slow' },
+                    { id: 'oatmeal', categoryId: 'carb', name: '特調大燕麥片', calories: 150, unit: '1份', icon: '🥣', checked: false, quantity: 1, type: 'carb_slow' },
+                    
+                    // Proteins
+                    { id: 'boiled_egg', categoryId: 'protein', name: '滷蛋', calories: 75, unit: '1顆', icon: '🥚', checked: true, quantity: 2, type: 'protein_solid' },
+                    { id: 'tofu', categoryId: 'protein', name: '滷豆乾', calories: 40, unit: '1片', icon: '🧈', checked: true, quantity: 2, type: 'protein_solid' },
+                    { id: 'soymilk', categoryId: 'protein', name: '無糖豆漿', calories: 150, unit: '1盒', icon: '🥛', checked: true, quantity: 1, type: 'protein_liquid' },
+                    { id: 'protein_drink', categoryId: 'protein', name: '福樂超能蛋白凍飲', calories: 110, unit: '1瓶', icon: '🥤', checked: false, quantity: 1, type: 'protein_liquid' },
+
+                    // Drinks
+                    { id: 'coffee', categoryId: 'drink', name: '黑咖啡', calories: 5, unit: '1杯', icon: '☕', checked: true, quantity: 1, type: 'drink_caffeine' },
+                    { id: 'monster', categoryId: 'drink', name: '超越幻紫魔爪', calories: 0, unit: '1罐', icon: '⚡', checked: false, quantity: 1, type: 'drink_caffeine' },
+
+                    // Fruits & Snacks
+                    { id: 'apple', categoryId: 'fruit', name: '蘋果', calories: 80, unit: '1顆', icon: '🍎', checked: true, quantity: 1, type: 'fruit' },
+                    { id: 'dragonfruit', categoryId: 'fruit', name: '火龍果', calories: 60, unit: '1顆', icon: '🐉', checked: false, quantity: 1, type: 'fruit' },
+                    { id: 'ramune_ice', categoryId: 'fruit', name: '彈珠汽水冰棒', calories: 70, unit: '1根', icon: '🍦', checked: false, quantity: 1, type: 'snack' },
+                    { id: 'guai_guai', categoryId: 'fruit', name: '五香乖乖', calories: 250, unit: '1包', icon: '🍿', checked: false, quantity: 1, type: 'snack' },
+
+                    // Full meals
+                    { id: 'sushi', categoryId: 'meal', name: '日式燒肉握壽司', calories: 380, unit: '1份', icon: '🍣', checked: false, quantity: 1, type: 'meal' },
+                    { id: 'banh_mi', categoryId: 'meal', name: '越南法國麵包', calories: 450, unit: '1份', icon: '🥖', checked: false, quantity: 1, type: 'meal' },
+                    { id: 'caesar_salad', categoryId: 'meal', name: '凱撒沙拉', calories: 300, unit: '1盒', icon: '🥗', checked: false, quantity: 1, type: 'meal' }
+                ];
+
+                const foodList = ref([]);
+                const showAddModal = ref(false);
+                const showHistoryModal = ref(false);
+                const allocatedPlan = ref(null);
+                const historyLogs = ref([]);
+                
+                // Reactive state for adding custom food items
+                const newItem = ref({
+                    name: '',
+                    categoryId: 'carb',
+                    icon: '🍓',
+                    calories: 150,
+                    unit: '1份'
+                });
+                
+                // Rabbit Mascot Speech Dialogues
+                const rabbitDialogueList = [
+                    "今天想吃什麼呢？抖抖耳朵～兔兔陪你一起聰明分配食物唷！🐰🥕",
+                    "把地瓜跟蛋蛋吃夠，活力滿滿又不易囤積負擔喔！✨",
+                    "有垂耳兔兔在，今天也絕對不要餓肚子喔！加油～💖",
+                    "戳戳我～今天也是超健康甜美的一天！🌸"
+                ];
+                const rabbitDialogue = ref(rabbitDialogueList[0]);
+
+                onMounted(() => {
+                    const saved = localStorage.getItem('sweet_bunny_food_app_items');
+                    if (saved) {
+                        try {
+                            foodList.value = JSON.parse(saved);
+                        } catch(e) {
+                            foodList.value = initialFoods;
+                        }
+                    } else {
+                        foodList.value = initialFoods;
+                    }
+
+                    const savedHistory = localStorage.getItem('sweet_bunny_food_app_history');
+                    if (savedHistory) {
+                        try {
+                            historyLogs.value = JSON.parse(savedHistory);
+                        } catch(e) {
+                            historyLogs.value = [];
+                        }
+                    }
+                });
+
+                const saveToStorage = () => {
+                    localStorage.setItem('sweet_bunny_food_app_items', JSON.stringify(foodList.value));
+                };
+
+                const saveHistoryToStorage = () => {
+                    localStorage.setItem('sweet_bunny_food_app_history', JSON.stringify(historyLogs.value));
+                };
+
+                const triggerRabbitInteraction = () => {
+                    const randomMsg = rabbitDialogueList[Math.floor(Math.random() * rabbitDialogueList.length)];
+                    rabbitDialogue.value = randomMsg;
+                };
+
+                // Getters & Toggles
+                const getCategoryItems = (catId) => {
+                    return foodList.value.filter(item => item.categoryId === catId);
+                };
+
+                const checkedCount = computed(() => {
+                    return foodList.value.filter(i => i.checked).length;
+                });
+
+                const getCategoryCheckedCount = (catId) => {
+                    return foodList.value.filter(i => i.categoryId === catId && i.checked).length;
+                };
+
+                const isCategoryAllSelected = (catId) => {
+                    const items = getCategoryItems(catId);
+                    return items.length > 0 && items.every(i => i.checked);
+                };
+
+                const toggleSelectCategory = (catId) => {
+                    const targetState = !isCategoryAllSelected(catId);
+                    foodList.value.forEach(i => {
+                        if (i.categoryId === catId) i.checked = targetState;
+                    });
+                    saveToStorage();
+                    rabbitDialogue.value = `兔兔幫你${targetState ? '全選' : '取消'}這個分類囉！🐰✨`;
+                };
+
+                const toggleItem = (item) => {
+                    item.checked = !item.checked;
+                    saveToStorage();
+                    if (item.checked) {
+                        rabbitDialogue.value = `加入了「${item.name}」！這個營養很棒唷 🥕`;
+                    }
+                };
+
+                const changeQuantity = (item, delta) => {
+                    if (item.quantity + delta >= 1) {
+                        item.quantity += delta;
+                        if (!item.checked) item.checked = true;
+                        saveToStorage();
+                    }
+                };
+
+                // Delete ANY food item (both preset and custom)
+                const deleteFoodItem = (item) => {
+                    foodList.value = foodList.value.filter(i => i.id !== item.id);
+                    saveToStorage();
+                    rabbitDialogue.value = `已將「${item.name}」從清單中移除了喔！🐰🗑️`;
+                };
+
+                const addNewFood = () => {
+                    if (!newItem.value.name) return;
+                    
+                    const itemObj = {
+                        id: 'custom_' + Date.now(),
+                        categoryId: newItem.value.categoryId,
+                        name: newItem.value.name,
+                        calories: newItem.value.calories || 100,
+                        unit: newItem.value.unit || '1份',
+                        icon: newItem.value.icon || '🍓',
+                        checked: true,
+                        quantity: 1,
+                        isCustom: true,
+                        type: 'custom'
+                    };
+
+                    foodList.value.push(itemObj);
+                    saveToStorage();
+
+                    // Reset form & close
+                    newItem.value = { name: '', categoryId: 'carb', icon: '🍓', calories: 150, unit: '1份' };
+                    showAddModal.value = false;
+                    rabbitDialogue.value = `耶！成功新增新食物囉！垂耳兔兔記下來了 📝🐰`;
+                };
+
+                // Apply Quick Presets
+                const applyPreset = (type) => {
+                    foodList.value.forEach(i => i.checked = false);
+
+                    if (type === 'classic') {
+                        setPresetItem('sweet_potato', 1);
+                        setPresetItem('soymilk', 1);
+                        setPresetItem('boiled_egg', 1);
+                        setPresetItem('tofu', 1);
+                        setPresetItem('coffee', 1);
+                        rabbitDialogue.value = "已載入「經典地瓜蛋豆漿」！地瓜加蛋白質最無負擔囉 🍠🥛";
+                    } else if (type === 'corn') {
+                        setPresetItem('corn', 2);
+                        setPresetItem('boiled_egg', 2);
+                        setPresetItem('tofu', 2);
+                        setPresetItem('soymilk', 1);
+                        rabbitDialogue.value = "已載入「玉米雙蛋雙豆乾」！滿滿高蛋白與甜甜玉米香 🌽✨";
+                    } else if (type === 'oatmeal') {
+                        setPresetItem('oatmeal', 1);
+                        setPresetItem('boiled_egg', 1);
+                        setPresetItem('apple', 1);
+                        setPresetItem('coffee', 1);
+                        rabbitDialogue.value = "已載入「燕麥蘋果好活力」！高纖燕麥給你好心情 🥣🍎";
+                    }
+                    saveToStorage();
+                };
+
+                const setPresetItem = (id, qty) => {
+                    const found = foodList.value.find(i => i.id === id);
+                    if (found) {
+                        found.checked = true;
+                        found.quantity = qty;
+                    }
+                };
+
+                const generateAllocationPlan = () => {
+                    const selected = foodList.value.filter(i => i.checked && i.quantity > 0);
+
+                    if (selected.length === 0) {
+                        rabbitDialogue.value = "欸～畫面上的食物都還沒勾選捏！快勾選幾樣讓兔兔幫你分配 🐰🥕";
+                        return;
+                    }
+
+                    let breakfastPool = [];
+                    let lunchPool = [];
+                    let afternoonPool = [];
+
+                    selected.forEach(item => {
+                        const qty = item.quantity;
+
+                        if (item.id === 'coffee') {
+                            breakfastPool.push({ ...item, count: qty });
+                        } 
+                        else if (item.id === 'monster') {
+                            afternoonPool.push({ ...item, count: qty });
+                        }
+                        else if (item.type === 'fruit' || item.type === 'snack' || item.id === 'protein_drink') {
+                            afternoonPool.push({ ...item, count: qty });
+                        }
+                        else if (item.type === 'meal' || item.id === 'sushi' || item.id === 'banh_mi' || item.id === 'caesar_salad') {
+                            lunchPool.push({ ...item, count: qty });
+                        }
+                        else if (item.id === 'oatmeal') {
+                            breakfastPool.push({ ...item, count: qty });
+                        }
+                        else if (item.id === 'sweet_potato') {
+                            if (qty === 1) {
+                                breakfastPool.push({ ...item, name: '地瓜 (半個)', count: 1, calories: Math.round(item.calories * 0.5) });
+                                lunchPool.push({ ...item, name: '地瓜 (半個)', count: 1, calories: Math.round(item.calories * 0.5) });
+                            } else {
+                                breakfastPool.push({ ...item, count: 1 });
+                                lunchPool.push({ ...item, count: qty - 1 });
+                            }
+                        }
+                        else if (item.id === 'corn') {
+                            if (qty > 1) {
+                                breakfastPool.push({ ...item, count: 1 });
+                                lunchPool.push({ ...item, count: qty - 1 });
+                            } else {
+                                lunchPool.push({ ...item, count: 1 });
+                            }
+                        }
+                        else if (item.id === 'boiled_egg') {
+                            if (qty > 1) {
+                                breakfastPool.push({ ...item, count: 1 });
+                                lunchPool.push({ ...item, count: qty - 1 });
+                            } else {
+                                breakfastPool.push({ ...item, count: 1 });
+                            }
+                        }
+                        else if (item.id === 'tofu') {
+                            lunchPool.push({ ...item, count: qty });
+                        }
+                        else if (item.id === 'soymilk') {
+                            lunchPool.push({ ...item, count: qty });
+                        }
+                        else {
+                            if (item.categoryId === 'carb' || item.categoryId === 'protein') {
+                                lunchPool.push({ ...item, count: qty });
+                            } else {
+                                afternoonPool.push({ ...item, count: qty });
+                            }
+                        }
+                    });
+
+                    // Calorie Calculations per meal
+                    const calcMealCals = (pool) => pool.reduce((sum, f) => sum + (f.calories * f.count), 0);
+                    const bCals = calcMealCals(breakfastPool);
+                    const lCals = calcMealCals(lunchPool);
+                    const aCals = calcMealCals(afternoonPool);
+                    const selTotal = bCals + lCals + aCals;
+                    const defaultDinnerCals = 450;
+                    const dailyTotal = selTotal + defaultDinnerCals;
+
+                    const hasCoffeeInBfast = breakfastPool.some(i => i.id === 'coffee');
+                    const hasFoodInBfast = breakfastPool.some(i => i.id !== 'coffee');
+
+                    let bfastTip = "複合碳水與蛋白溫和打底，為早晨提供平穩能量釋放！";
+                    if (hasCoffeeInBfast && !hasFoodInBfast) {
+                        bfastTip = "記得要撥半個地瓜或一顆蛋墊胃，空腹喝咖啡容易傷胃喔！";
+                    } else if (hasCoffeeInBfast && hasFoodInBfast) {
+                        bfastTip = "澱粉/蛋白質打底後再喝黑咖啡，溫和提神又不傷胃。";
+                    }
+
+                    let lunchTip = "雙重/多重蛋白質與原型碳水，能避開血糖劇烈起伏，下午精神飽滿！";
+                    if (lunchPool.some(i => i.id === 'sushi')) {
+                        lunchTip = "日式壽司含精緻澱粉，搭配無糖豆漿放慢咀嚼，血糖上升更平緩！";
+                    }
+
+                    let afternoonTip = "滿滿的水分與膳食纖維，酸甜美味又能擋下重油零食的衝動。";
+                    if (afternoonPool.some(i => i.id === 'guai_guai' || i.id === 'ramune_ice')) {
+                        afternoonTip = "小點心解饞剛剛好！搭配無糖茶享用，心情超療癒～";
+                    }
+
+                    allocatedPlan.value = {
+                        breakfast: breakfastPool,
+                        lunch: lunchPool,
+                        afternoon: afternoonPool,
+                        selectedTotalCalories: selTotal,
+                        dinnerCalories: defaultDinnerCals,
+                        get dailyTotalCalories() {
+                            return this.selectedTotalCalories + Number(this.dinnerCalories || 0);
+                        },
+                        mealCalories: {
+                            breakfast: bfastTip ? bCals : 0,
+                            lunch: lCals,
+                            afternoon: aCals
+                        },
+                        tips: {
+                            breakfast: bfastTip,
+                            lunch: lunchTip,
+                            afternoon: afternoonTip
+                        },
+                        overallComment: `今天前兩餐與下午茶總熱量為 ${selTotal} 大卡，加上晚餐預估熱量，全天約為 ${dailyTotal} 大卡！整體熱量與蛋白質調配十分完美且均衡！`
+                    };
+
+                    rabbitDialogue.value = "哇～垂耳兔兔幫你規劃好最完美的分配與每餐熱量估算囉！快往下滑看看 🐰💖✨";
+
+                    // Trigger Pink Confetti Effect
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            particleCount: 70,
+                            spread: 70,
+                            origin: { y: 0.7 },
+                            colors: ['#FF94B9', '#FFB6C1', '#FFE699', '#D8F3DC']
+                        });
+                    }
+
+                    // Smooth scroll to result
+                    setTimeout(() => {
+                        const el = document.getElementById('plan-result');
+                        if (el) el.scrollIntoView({ behavior: 'smooth' });
+                    }, 100);
+                };
+
+                // Save Current Allocation Plan to Daily History
+                const saveCurrentPlanToHistory = () => {
+                    if (!allocatedPlan.value) return;
+
+                    const bNames = allocatedPlan.value.breakfast.map(i => `${i.name}x${i.count}`).join('、');
+                    const lNames = allocatedPlan.value.lunch.map(i => `${i.name}x${i.count}`).join('、');
+                    const aNames = allocatedPlan.value.afternoon.map(i => `${i.name}x${i.count}`).join('、');
+
+                    const newRecord = {
+                        date: new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+                        dailyTotalCalories: allocatedPlan.value.dailyTotalCalories,
+                        mealCalories: allocatedPlan.value.mealCalories,
+                        breakfastNames: bNames,
+                        lunchNames: lNames,
+                        afternoonNames: aNames,
+                        timestamp: Date.now()
+                    };
+
+                    // Check if already logged today
+                    const existingIdx = historyLogs.value.findIndex(l => l.date === newRecord.date);
+                    if (existingIdx !== -1) {
+                        historyLogs.value[existingIdx] = newRecord;
+                    } else {
+                        historyLogs.value.unshift(newRecord);
+                    }
+
+                    saveHistoryToStorage();
+                    rabbitDialogue.value = "成功將今日飲食存入歷史紀錄！垂耳兔兔幫你認真記錄每一天 🐰📌✨";
+                    showHistoryModal.value = true;
+                };
+
+                const deleteHistoryItem = (index) => {
+                    historyLogs.value.splice(index, 1);
+                    saveHistoryToStorage();
+                };
+
+                const clearAllHistory = () => {
+                    historyLogs.value = [];
+                    saveHistoryToStorage();
+                };
+
+                // Compute Average Daily Calories for analytics
+                const averageDailyCalories = computed(() => {
+                    if (historyLogs.value.length === 0) return 0;
+                    const total = historyLogs.value.reduce((sum, log) => sum + (log.dailyTotalCalories || 0), 0);
+                    return Math.round(total / historyLogs.value.length);
+                });
+
+                // Compute Most Frequent Food for analytics
+                const mostFrequentFood = computed(() => {
+                    if (historyLogs.value.length === 0) return '尚未有足夠紀錄';
+                    const counts = {};
+                    historyLogs.value.forEach(log => {
+                        const allStr = `${log.breakfastNames || ''}、${log.lunchNames || ''}、${log.afternoonNames || ''}`;
+                        const items = allStr.split('、').filter(Boolean);
+                        items.forEach(i => {
+                            const cleanName = i.split('x')[0];
+                            counts[cleanName] = (counts[cleanName] || 0) + 1;
+                        });
+                    });
+                    let topFood = '無';
+                    let maxCount = 0;
+                    Object.keys(counts).forEach(k => {
+                        if (counts[k] > maxCount) {
+                            maxCount = counts[k];
+                            topFood = k;
+                        }
+                    });
+                    return `${topFood} (${maxCount} 次)`;
+                });
+
+                // Compute Rabbit Analysis Report
+                const historyAnalysisReport = computed(() => {
+                    if (historyLogs.value.length === 0) return '持續累積 3 天以上的飲食紀錄，垂耳兔助教就能為你生成個人化的每日飲食分析與蛋白質建議喔！';
+                    const avg = averageDailyCalories.value;
+                    if (avg > 1800) {
+                        return `最近平均每日總熱量為 ${avg} kcal，稍微偏高。建議下午茶可以多選擇水果或無糖優格，平衡全天熱量！`;
+                    } else if (avg < 1200) {
+                        return `最近平均每日熱量約 ${avg} kcal，略低於基代謝需求。記得早餐或午餐一定要吃足蛋白質與原型優質碳水喔！`;
+                    } else {
+                        return `最近平均每日熱量維持在 ${avg} kcal，熱量控制得非常精準！蛋白質與複合碳水比例適中，請繼續保持這份甜美健康的飲食節奏！`;
+                    }
+                });
+
+                return {
+                    currentDate,
+                    dailyTargetCalories,
+                    categories,
+                    foodList,
+                    showAddModal,
+                    showHistoryModal,
+                    newItem,
+                    allocatedPlan,
+                    historyLogs,
+                    checkedCount,
+                    rabbitDialogue,
+                    averageDailyCalories,
+                    mostFrequentFood,
+                    historyAnalysisReport,
+                    triggerRabbitInteraction,
+                    getCategoryItems,
+                    getCategoryCheckedCount,
+                    isCategoryAllSelected,
+                    toggleSelectCategory,
+                    toggleItem,
+                    changeQuantity,
+                    deleteFoodItem,
+                    addNewFood,
+                    applyPreset,
+                    generateAllocationPlan,
+                    saveCurrentPlanToHistory,
+                    deleteHistoryItem,
+                    clearAllHistory
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
